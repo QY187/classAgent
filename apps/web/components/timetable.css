@@ -85,3 +85,6 @@
   .timetable-grid { grid-template-columns: 56px repeat(7, minmax(0, 1fr)); }
   .timetable-empty-week { left: 56px; }
 }
+.timetable-entry-filters { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+.timetable-entry-filters > .field-label:first-child { flex: 1 1 240px; min-width: 0; }
+.timetable-entry-filters > .field-label:nth-child(2) { flex: 0 1 140px; }
