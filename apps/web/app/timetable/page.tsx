@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { errorMessage, request } from "../../lib/api";
-import { patternLabels, weekdays, type Entry, type Period, type Semester, type WeekView } from "../../lib/timetable";
+import { filterTimetableEntries, patternLabels, weekdays, type Entry, type Period, type Semester, type WeekView } from "../../lib/timetable";
 import TimetableBoard from "../../components/TimetableBoard";
 import { EntryEditor, SemesterEditor, type CourseChoice } from "../../components/TimetableEditors";
 import TimetableImport from "../../components/TimetableImport";
@@ -24,8 +24,17 @@ export default function TimetablePage() {
   const [entryEditor, setEntryEditor] = useState<Entry | "new" | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [notice, setNotice] = useState("");
+  const [entryQuery, setEntryQuery] = useState("");
+  const [entryWeekday, setEntryWeekday] = useState<number | null>(null);
   const autoImportOpened = useRef(false);
   const semester = catalog?.items.find((item) => item.id === semesterId) ?? null;
+  const filteredEntries = filterTimetableEntries(entries, entryQuery, entryWeekday);
+  const filteringEntries = Boolean(entryQuery.trim()) || entryWeekday !== null;
+
+  useEffect(() => {
+    setEntryQuery("");
+    setEntryWeekday(null);
+  }, [semesterId]);
 
   const loadCatalog = useCallback(async (preferred?: string) => {
     const result = await request<SemesterList>("/timetable/semesters");
@@ -123,8 +132,17 @@ export default function TimetablePage() {
       {busy && <p role="status">正在更新课表…</p>}
       {data?.semester?.id === semesterId && !error && <TimetableBoard data={data} busy={busy || actionBusy} onWeek={changeWeek} onEdit={setEntryEditor} />}
       <section className="panel timetable-entry-list">
-        <div className="panel-header"><h2>本学期全部排课</h2><span>{busy ? "读取中…" : `${entries.length} 条`}</span></div>
-        {busy ? <p className="timetable-help">正在读取排课…</p> : error ? <p className="timetable-help">读取未完成，请重新加载。</p> : entries.length === 0 ? <p className="timetable-help">尚未添加排课。你可以关联课程库里的课程，也可以自行填写名称。</p> : entries.map((entry) => <button key={entry.id} className="timetable-entry-row" disabled={busy || actionBusy} onClick={() => setEntryEditor(entry)}>
+        <div className="panel-header"><h2>本学期全部排课</h2><span role="status">{busy ? "读取中…" : filteringEntries ? `${filteredEntries.length} / ${entries.length} 条` : `${entries.length} 条`}</span></div>
+        <div className="timetable-entry-filters">
+          <label className="field-label">搜索排课<input type="search" className="field" placeholder="课名、教师或教室，多个关键词用空格分隔" value={entryQuery} disabled={busy || Boolean(error)} onChange={(event) => setEntryQuery(event.target.value)} /></label>
+          <label className="field-label">星期<select className="field" value={entryWeekday ?? ""} disabled={busy || Boolean(error)} onChange={(event) => setEntryWeekday(event.target.value === "" ? null : Number(event.target.value))}>
+            <option value="">全部星期</option>
+            {[1, 2, 3, 4, 5, 6, 7].map((day) => <option key={day} value={day}>{weekdays[day % 7]}</option>)}
+          </select></label>
+          <button type="button" className="button button-quiet" disabled={!filteringEntries} onClick={() => { setEntryQuery(""); setEntryWeekday(null); }}>清除筛选</button>
+        </div>
+        <p className="timetable-help">仅筛选下方本学期排课列表，不影响上方周课表。</p>
+        {busy ? <p className="timetable-help">正在读取排课…</p> : error ? <p className="timetable-help">读取未完成，请重新加载。</p> : entries.length === 0 ? <p className="timetable-help">尚未添加排课。你可以关联课程库里的课程，也可以自行填写名称。</p> : filteredEntries.length === 0 ? <p className="timetable-help" role="status">没有符合条件的排课，请调整关键词或清除筛选。</p> : filteredEntries.map((entry) => <button key={entry.id} className="timetable-entry-row" disabled={busy || actionBusy} onClick={() => setEntryEditor(entry)}>
           <strong>{entry.title}</strong><span>{weekdays[entry.weekday % 7]} · 第 {entry.start_period}—{entry.end_period} 小节 · 第 {entry.start_week}—{entry.end_week} 周 · {patternLabels[entry.week_pattern]}{entry.room ? " · " + entry.room : ""}</span><span>编辑</span>
         </button>)}
       </section>

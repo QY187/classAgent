@@ -34,6 +34,15 @@ export type WeekView = {
 export const weekdays = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 export const patternLabels = { all: "每周", odd: "单周", even: "双周" };
 
+export function filterTimetableEntries(entries: Entry[], query: string, weekday: number | null) {
+  const keywords = query.trim().toLocaleLowerCase().split(/\s+/u).filter(Boolean);
+  return entries.filter((entry) => {
+    if (weekday !== null && entry.weekday !== weekday) return false;
+    const text = [entry.title, entry.teacher, entry.room].join(" ").toLocaleLowerCase();
+    return keywords.every((keyword) => text.includes(keyword));
+  });
+}
+
 export function groupPeriods(periods: Period[]) {
   const groups: { start_period: number; end_period: number; start: string; end: string }[] = [];
   const minutes = (value: string) => {
