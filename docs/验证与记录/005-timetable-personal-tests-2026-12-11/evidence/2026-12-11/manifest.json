@@ -1,0 +1,27 @@
+{
+  "run_date": "2026-12-11",
+  "source_commit": "79e2e37",
+  "integration_base": "560c2cf",
+  "tests": 23,
+  "passed": 23,
+  "failed": 0,
+  "warnings": 1,
+  "terminal_duration_seconds": 7.35,
+  "covered_statements": 197,
+  "total_statements": 234,
+  "statement_coverage_percent": 84.1880341880342,
+  "branch_coverage": false,
+  "test_file_sha256": "acaa6ecf155ba540ce7261218ee34bcd2298d69fd4bc5b12b1270c6fe665b02d",
+  "sha256": {
+    "coverage.json": "d24e8819d415a5a9a8e0d46dbd7d22493cad5e0098d8b5aa37dbac184faa1aa8",
+    "regression.log": "21702d2cdd00bfa591b227e5b2a8f950beb8de7fde40a84d8fc14140eb6a58dd",
+    "results.xml": "7b1431472b5175aad20f0f4a7a027d9ee4b5eab09bb5be090e3bda14add4b2b7",
+    "screenshots/01-install.png": "28cfd439ebbf6cec0762a1a7c07873ebe44487c0b01bc344108bec0227518637",
+    "screenshots/02-dates.png": "7a7b3fce21204264b1a1e7c073b445b8d304463b67559075860628960ae4f506",
+    "screenshots/03-conflicts.png": "ca1c5562e01e3e1ee7ce3beedaa26c47f7ba6d6beebc74f024e8202646ed383e",
+    "screenshots/04-permissions.png": "e5fd359324a5a1f34435549fe04ca64a08d90d1124e9127a55cf605cbf640a60",
+    "screenshots/05-parameters.png": "6d483e2cb53700e89c9e0f1c9325cbd8a5075da28d1d051c218c4b79f5326056",
+    "screenshots/06-imports.png": "3577a15cd3ee1a6eedd6e92d9ae877ee7259e93ad317ed94c5299601d8f5a28a",
+    "screenshots/07-regression.png": "8c9b27068ee8e0903cc6f1683d67a08276060ba7d765359b72d16b8983078e84"
+  }
+}
